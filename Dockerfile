@@ -13,7 +13,7 @@ COPY src ./src
 
 RUN bun run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 
 LABEL org.opencontainers.image.title="Frontend Template"
 
