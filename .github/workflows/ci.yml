@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    # "edited" reruns the checks when the base branch changes.
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The branch ruleset requires the check names "quality" and "container". A matrix on
+  # either job would rename its check and block every pull request.
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require dev for main pull requests
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: test "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" && test "$PR_HEAD_REF" = dev
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Commit message and secret checks read the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Check commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: uvx --from commitizen cz check --rev-range "$BASE_SHA..$HEAD_SHA"
+      - name: Run file hooks
+        run: uvx pre-commit run --all-files --show-diff-on-failure
+      - name: Scan history for secrets
+        run: uvx pre-commit run gitleaks-history --hook-stage manual
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # External sites fail for reasons a pull request cannot fix, so only local links are checked.
+          # .agents/skills is installed per machine and ignored by Git.
+          args: --offline --include-fragments --hidden --no-progress --exclude '/\.agents/skills/' --exclude-path node_modules --exclude-path dist --exclude-path reports .
+      - name: Run quality gate
+        run: scripts/verify.sh
+      - name: Run skills installer regression test
+        run: tests/scripts/test-install-skills.sh
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Run browser E2E smoke tests
+        run: scripts/test-suite.sh e2e
+      # template-only:start
+      - name: Generate a project and run its checks
+        run: tests/scripts/test-copier.sh
+      # template-only:end
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: frontend-template:ci
+      - name: Smoke test container
+        run: |
+          docker run --detach --name web --publish 1115:8080 \
+            -e VITE_APP_NAME="CI Smoke" \
+            -e VITE_API_BASE_URL="https://api.ci.invalid" \
+            frontend-template:ci
+          curl --fail --silent --show-error --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:1115/health \
+            || { docker logs web; exit 1; }
+          curl --fail --silent --show-error http://127.0.0.1:1115/ | grep -q '<div id="root">' \
+            || { docker logs web; exit 1; }
+          curl --fail --silent --show-error http://127.0.0.1:1115/env-config.js | grep -q 'api.ci.invalid' \
+            || { docker logs web; exit 1; }

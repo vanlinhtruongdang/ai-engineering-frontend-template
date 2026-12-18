@@ -1,0 +1,52 @@
+version: 2
+# The cooldown skips releases that are days old, when a compromised version is most likely.
+# It does not delay security updates.
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    target-branch: dev
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # Major updates stay in their own pull requests.
+      frontend-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    target-branch: dev
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    target-branch: dev
+    commit-message:
+      prefix: build
+      include: scope
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    target-branch: dev
+    commit-message:
+      prefix: build
+      include: scope
