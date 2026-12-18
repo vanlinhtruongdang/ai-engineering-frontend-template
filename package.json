@@ -11,7 +11,7 @@
   },
   "packageManager": "bun@1.3.14",
   "scripts": {
-    "dev": "vite --port 5173 --host",
+    "dev": "vite --mode dev --port 5173 --host",
     "build": "tsc -b --noEmit && vite build",
     "preview": "vite preview --port 1115 --host",
     "typecheck": "tsc -b --noEmit",

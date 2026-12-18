@@ -6,7 +6,7 @@ This template provides a compact, production-oriented SPA foundation designed to
 
 - Keep runtime config, error handling, API transport, routing, and UI features cleanly separated.
 - Build once and run the same container image across `dev`, `staging`, and `production` via runtime `/env-config.js` injection.
-- Match the FastAPI template's HTTP contract (`/health`, `/api/v1/`, `X-Request-ID`, and RFC 9457 `application/problem+json`).
+- Match the FastAPI template's HTTP contract (`/api/v1/health`, `/api/v1/`, `X-Request-ID`, and RFC 9457 `application/problem+json`).
 - Keep extension seams explicit (`src/components/ui/`, `src/hooks/`, `src/stores/`, `src/lib/api/generated/`) instead of shipping unused abstractions.
 
 ## Core layout
@@ -26,7 +26,7 @@ src/
     utils.ts                  Tailwind class merge helper (cn) for shadcn/ui
     api/
       client.ts               Typed fetch wrapper (X-Request-ID, AbortSignal, ProblemDetails)
-      system.ts               Baseline FastAPI /health and /api/v1/ queries
+      system.ts               Baseline FastAPI /api/v1/health and /api/v1/ queries
       generated/              OpenAPI-generated TypeScript types seam
   features/
     system-status/            Minimal baseline screen verifying backend connectivity

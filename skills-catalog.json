@@ -1,4 +1,29 @@
 {
+  "docker-expert": {
+    "skillPath": "skills/docker-expert/SKILL.md",
+    "source": "sickn33/antigravity-awesome-skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/sickn33/antigravity-awesome-skills.git"
+  },
+  "documentation-writer": {
+    "skillPath": "skills/documentation-writer/SKILL.md",
+    "source": "github/awesome-copilot",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/github/awesome-copilot.git"
+  },
+  "docx": {
+    "pluginName": "document-skills",
+    "skillPath": "skills/docx/SKILL.md",
+    "source": "anthropics/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/anthropics/skills.git"
+  },
+  "git-commit": {
+    "skillPath": "skills/git-commit/SKILL.md",
+    "source": "github/awesome-copilot",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/github/awesome-copilot.git"
+  },
   "gitnexus-cli": {
     "skillPath": ".claude/skills/gitnexus-cli/SKILL.md",
     "source": "abhigyanpatwari/gitnexus",

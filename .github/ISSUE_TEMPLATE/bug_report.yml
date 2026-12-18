@@ -22,6 +22,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Commit, operating system, Python and uv versions.
+      description: Commit, operating system, Bun, Node.js, and browser versions.
     validations:
       required: true

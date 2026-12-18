@@ -90,11 +90,9 @@ def main(
             case "src/core/config.ts":
                 text = replace_once(
                     text,
-                    r'pickValue\(runtime, env, "APP_VERSION", "VITE_APP_VERSION", "\d+\.\d+\.\d+"\)',
-                    'pickValue(runtime, env, "APP_VERSION", "VITE_APP_VERSION", "0.0.0")',
+                    r'^export const DEFAULT_APP_VERSION = "\d+\.\d+\.\d+";$',
+                    'export const DEFAULT_APP_VERSION = "0.0.0";',
                 )
-            case "tests/unit/config.test.ts":
-                text = replace_once(text, r'appVersion: "\d+\.\d+\.\d+"', 'appVersion: "0.0.0"')
             case ".env.example" | ".env.dev" | ".env.staging" | ".env.production":
                 text = replace_once(text, r"^VITE_APP_VERSION=.*$", "VITE_APP_VERSION=0.0.0")
             case "nginx/40-env-config.sh":

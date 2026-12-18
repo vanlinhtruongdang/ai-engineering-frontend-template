@@ -7,7 +7,7 @@ import { AppProviders, createQueryClient } from "@/app/providers";
 import { createAppRouter } from "@/app/router";
 
 const server = setupServer(
-  http.get("http://localhost:1114/health", () => HttpResponse.json({ status: "ok" })),
+  http.get("http://localhost:1114/api/v1/health", () => HttpResponse.json({ status: "ok" })),
   http.get("http://localhost:1114/api/v1/", () =>
     HttpResponse.json({
       status: "ok",

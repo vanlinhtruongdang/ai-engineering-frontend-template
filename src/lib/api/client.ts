@@ -24,12 +24,13 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<T> {
   const baseUrl = (options.baseUrl ?? config.apiBaseUrl).replace(/\/+$/, "");
   const normalizedPath = options.path.startsWith("/") ? options.path : `/${options.path}`;
   const url = `${baseUrl}${normalizedPath}`;
-  const requestId = generateRequestId();
 
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json, application/problem+json");
-  if (!headers.has(config.requestIdHeader)) {
-    headers.set(config.requestIdHeader, requestId);
+  const existingRequestId = headers.get(config.requestIdHeader)?.trim();
+  const effectiveRequestId = existingRequestId || generateRequestId();
+  if (!existingRequestId) {
+    headers.set(config.requestIdHeader, effectiveRequestId);
   }
   if (options.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -53,14 +54,18 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<T> {
         title: "Network Error",
         status: 0,
         detail: error instanceof Error ? error.message : "Unable to reach the API server.",
-        request_id: requestId,
+        request_id: effectiveRequestId,
       },
-      requestId,
+      effectiveRequestId,
     );
   }
 
   if (!response.ok) {
-    throw await parseApiError(response, requestId);
+    throw await parseApiError(response, effectiveRequestId, config.requestIdHeader);
+  }
+
+  if (response.status === 204 || response.headers.get("content-length") === "0") {
+    return options.schema.parse(undefined);
   }
 
   const data: unknown = await response.json();

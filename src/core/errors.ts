@@ -33,8 +33,9 @@ export class ApiProblemError extends Error {
 export async function parseApiError(
   response: Response,
   fallbackRequestId?: string,
+  requestIdHeader = "X-Request-ID",
 ): Promise<ApiProblemError> {
-  const headerRequestId = response.headers.get("X-Request-ID") ?? fallbackRequestId;
+  const headerRequestId = response.headers.get(requestIdHeader) ?? fallbackRequestId;
   const contentType = response.headers.get("content-type") ?? "";
 
   if (contentType.includes("json")) {

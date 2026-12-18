@@ -15,7 +15,7 @@ afterAll(() => server.close());
 describe("SystemStatusPage", () => {
   it("renders backend health and metadata from FastAPI endpoints", async () => {
     server.use(
-      http.get("http://localhost:1114/health", () => HttpResponse.json({ status: "ok" })),
+      http.get("http://localhost:1114/api/v1/health", () => HttpResponse.json({ status: "ok" })),
       http.get("http://localhost:1114/api/v1/", () =>
         HttpResponse.json({
           status: "ok",
@@ -35,32 +35,35 @@ describe("SystemStatusPage", () => {
     expect(await screen.findByText("FastAPI Template")).toBeInTheDocument();
     expect(screen.getByText("0.2.0")).toBeInTheDocument();
     expect(screen.getByText("ok")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Baseline frontend-to-backend connection is healthy/),
+    ).toBeInTheDocument();
   });
 
-  it("displays RFC 9457 error details with request_id and supports refresh", async () => {
+  it("displays RFC 9457 error details with request_id and hides healthy banner on failed refresh", async () => {
     let attempts = 0;
     server.use(
-      http.get("http://localhost:1114/health", () => HttpResponse.json({ status: "ok" })),
+      http.get("http://localhost:1114/api/v1/health", () => HttpResponse.json({ status: "ok" })),
       http.get("http://localhost:1114/api/v1/", () => {
         attempts += 1;
         if (attempts === 1) {
-          return HttpResponse.json(
-            {
-              type: "about:blank",
-              title: "Service Unavailable",
-              status: 503,
-              detail: "Database dependency is not ready.",
-              request_id: "req-err-503",
-            },
-            { status: 503, headers: { "content-type": "application/problem+json" } },
-          );
+          return HttpResponse.json({
+            status: "ok",
+            name: "Initial API",
+            version: "1.0.0",
+            environment: "staging",
+          });
         }
-        return HttpResponse.json({
-          status: "ok",
-          name: "Recovered API",
-          version: "1.0.0",
-          environment: "staging",
-        });
+        return HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Service Unavailable",
+            status: 503,
+            detail: "Database dependency is not ready.",
+            request_id: "req-err-503",
+          },
+          { status: 503, headers: { "content-type": "application/problem+json" } },
+        );
       }),
     );
 
@@ -71,14 +74,21 @@ describe("SystemStatusPage", () => {
       </AppProviders>,
     );
 
+    expect(await screen.findByText("Initial API")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Baseline frontend-to-backend connection is healthy/),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /refresh/i }));
+
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Service Unavailable (503)");
     expect(alert).toHaveTextContent("Database dependency is not ready.");
     expect(alert).toHaveTextContent("request_id: req-err-503");
-
-    await user.click(screen.getByRole("button", { name: /refresh/i }));
     await waitFor(() => {
-      expect(screen.getByText("Recovered API")).toBeInTheDocument();
+      expect(
+        screen.queryByText(/Baseline frontend-to-backend connection is healthy/),
+      ).not.toBeInTheDocument();
     });
   });
 });

@@ -24,8 +24,9 @@ export const SystemInfoResponseSchema = z.object({
 export type SystemInfoResponse = z.infer<typeof SystemInfoResponseSchema>;
 
 export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  const { apiPrefix } = getConfig();
   return apiRequest({
-    path: "/health",
+    path: `${apiPrefix}/health`,
     signal,
     schema: HealthResponseSchema,
   });

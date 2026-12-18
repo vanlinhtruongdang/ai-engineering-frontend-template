@@ -23,7 +23,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-The dev server listens on `http://localhost:5173` (port `3000` is intentionally avoided because the companion infrastructure template assigns it to Langfuse). The baseline page checks `/health` and `/api/v1/` against the FastAPI backend at `http://localhost:1114`.
+The dev server listens on `http://localhost:5173` (port `3000` is intentionally avoided because the companion infrastructure template assigns it to Langfuse). The baseline page checks `/api/v1/health` and `/api/v1/` against the FastAPI backend at `http://localhost:1114`.
 
 Run the default local quality gate:
 

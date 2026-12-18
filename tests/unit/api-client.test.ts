@@ -13,10 +13,10 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe("lib/api/client", () => {
-  it("attaches X-Request-ID and validates response payload", async () => {
+  it("attaches X-Request-ID and validates /api/v1/health payload", async () => {
     let seenRequestId: string | null = null;
     server.use(
-      http.get("http://localhost:1114/health", ({ request }) => {
+      http.get("http://localhost:1114/api/v1/health", ({ request }) => {
         seenRequestId = request.headers.get("X-Request-ID");
         return HttpResponse.json({ status: "ok" });
       }),
@@ -47,6 +47,22 @@ describe("lib/api/client", () => {
     const info = await fetchSystemInfo();
     expect(info.name).toBe("FastAPI Template");
     expect(info.version).toBe("0.2.0");
+  });
+
+  it("handles 204 No Content responses cleanly", async () => {
+    server.use(
+      http.delete(
+        "http://localhost:1114/api/v1/items/42",
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+    );
+
+    const result = await apiRequest({
+      path: "/api/v1/items/42",
+      method: "DELETE",
+      schema: z.undefined(),
+    });
+    expect(result).toBeUndefined();
   });
 
   it("throws ApiProblemError on RFC 9457 error responses", async () => {
@@ -83,11 +99,20 @@ describe("lib/api/client", () => {
     });
   });
 
-  it("wraps network errors in ApiProblemError with status 0", async () => {
-    server.use(http.get("http://localhost:1114/health", () => HttpResponse.error()));
+  it("preserves caller-supplied request ID in error fallback", async () => {
+    server.use(http.get("http://localhost:1114/api/v1/health", () => HttpResponse.error()));
 
-    await expect(fetchHealth()).rejects.toSatisfy(
-      (error: unknown) => error instanceof ApiProblemError && error.status === 0,
+    await expect(
+      apiRequest({
+        path: "/api/v1/health",
+        headers: { "X-Request-ID": "caller-trace-99" },
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof ApiProblemError &&
+        error.status === 0 &&
+        error.requestId === "caller-trace-99",
     );
   });
 });

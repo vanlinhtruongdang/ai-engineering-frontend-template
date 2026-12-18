@@ -94,5 +94,9 @@ jobs:
             || { docker logs web; exit 1; }
           curl --fail --silent --show-error http://127.0.0.1:1115/ | grep -q '<div id="root">' \
             || { docker logs web; exit 1; }
+          curl --fail --silent --show-error --head http://127.0.0.1:1115/ | grep -qi '^x-frame-options: DENY' \
+            || { docker logs web; exit 1; }
+          curl --fail --silent --show-error --head http://127.0.0.1:1115/ | grep -qi '^x-content-type-options: nosniff' \
+            || { docker logs web; exit 1; }
           curl --fail --silent --show-error http://127.0.0.1:1115/env-config.js | grep -q 'api.ci.invalid' \
             || { docker logs web; exit 1; }
