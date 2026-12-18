@@ -30,8 +30,8 @@ Examples of evidence boundaries in this template:
 
 | Observation | Supported conclusion | Conclusion that still needs evidence |
 | --- | --- | --- |
-| `get_readiness_status()` returns `ok` | Baseline readiness is green without external checks | A future database or provider is healthy |
-| `app/agents/__init__.py` exists | The extension package is importable | An AI agent or provider integration exists |
+| `fetchHealth()` returns `ok` | Baseline health endpoint answered in the tested environment | A live backend or downstream database is healthy in production |
+| `src/hooks/.gitkeep` exists | The extension directory is present as a seam | Shared cross-feature hooks or state modules exist |
 | A specification defines a table and its constraints | The target table is specified | A migration, repository or service for it exists |
 | `scripts/verify.sh` passes | Configured Biome, TypeScript, Vitest coverage, and Vite build passed | Live backend integration, browser E2E, or production behavior passed |
 | GitNexus returns no affected symbols | No affected symbols were reported by that index/query | No caller, contract, or undocumented dependency exists |
@@ -45,7 +45,7 @@ Examples of evidence boundaries in this template:
 
 Do not introduce a dependency, service, abstraction, workflow state, prompt fragment, or config option without a current consumer and acceptance case. Empty template packages and design documents are not evidence that a runtime capability exists, and they do not by themselves ask for it to be built now. The task decides what to build; once a task builds a specified capability, the owning specification decides how it behaves.
 
-For a public API change, the boundary normally includes route, schema, service, API tests, and README or reference docs that describe the contract. For a new setting, inspect `app/core/config.py`, `.env.example`, selected Compose files, tests that isolate environment variables, and documentation. Add only the parts the actual change affects.
+For a public UI or API-client change, the boundary normally includes route, schema/API client, feature component, tests, and README or reference docs that describe the contract. For a new setting, inspect `src/core/config.ts`, `nginx/40-env-config.sh`, `.env.example`, Compose files, tests that isolate runtime config, and documentation. Add only the parts the actual change affects.
 
 ## Handle uncertainty and blocked work
 

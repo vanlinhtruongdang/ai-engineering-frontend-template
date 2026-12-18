@@ -20,7 +20,7 @@ project_name:
 project_slug:
   type: str
   help: Repository and package slug
-  default: "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
+  default: "{% set slug = project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') %}{% if slug and slug[0] in '0123456789' %}app-{{ slug }}{% else %}{{ slug }}{% endif %}"
   validator: "{% if not project_slug | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$') %}Use lowercase letters, digits and single hyphens, starting with a letter.{% endif %}"
 
 description:

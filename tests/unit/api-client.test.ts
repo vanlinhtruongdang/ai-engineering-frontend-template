@@ -49,20 +49,58 @@ describe("lib/api/client", () => {
     expect(info.version).toBe("0.2.0");
   });
 
-  it("handles 204 No Content responses cleanly", async () => {
+  it("handles 204, 205, and empty 200 responses cleanly", async () => {
     server.use(
       http.delete(
         "http://localhost:1114/api/v1/items/42",
         () => new HttpResponse(null, { status: 204 }),
       ),
+      http.post(
+        "http://localhost:1114/api/v1/reset",
+        () => new HttpResponse(null, { status: 205 }),
+      ),
+      http.post("http://localhost:1114/api/v1/empty", () => new HttpResponse("", { status: 200 })),
     );
 
-    const result = await apiRequest({
-      path: "/api/v1/items/42",
-      method: "DELETE",
-      schema: z.undefined(),
-    });
-    expect(result).toBeUndefined();
+    expect(
+      await apiRequest({
+        path: "/api/v1/items/42",
+        method: "DELETE",
+        schema: z.undefined(),
+      }),
+    ).toBeUndefined();
+
+    expect(
+      await apiRequest({
+        path: "/api/v1/reset",
+        method: "POST",
+        schema: z.undefined(),
+      }),
+    ).toBeUndefined();
+
+    expect(
+      await apiRequest({
+        path: "/api/v1/empty",
+        method: "POST",
+        schema: z.undefined(),
+      }),
+    ).toBeUndefined();
+  });
+
+  it("rejects backslash and protocol-relative request paths", async () => {
+    await expect(
+      apiRequest({
+        path: "/\\other.invalid/health",
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toThrow(/safe single-slash/);
+
+    await expect(
+      apiRequest({
+        path: "//other.invalid/health",
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toThrow(/safe single-slash/);
   });
 
   it("throws ApiProblemError on RFC 9457 error responses", async () => {

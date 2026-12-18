@@ -6,17 +6,47 @@ export const DEFAULT_APP_VERSION = "0.1.0";
 const EnvironmentSchema = z.enum(["development", "staging", "production"]);
 const LogLevelSchema = z.enum(["debug", "info", "warn", "error", "silent"]);
 
+const FIXED_ORIGIN = "https://origin.invalid";
+
+function hasForbiddenPathChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return value.includes("\\");
+}
+
+function isValidRelativePath(value: string): boolean {
+  if (!/^\/(?!\/)/.test(value) || hasForbiddenPathChars(value)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value, FIXED_ORIGIN);
+    return parsed.origin === FIXED_ORIGIN && parsed.search === "" && parsed.hash === "";
+  } catch {
+    return false;
+  }
+}
+
 function isValidApiBaseUrl(value: string): boolean {
   if (value === "") {
     return true;
   }
-  // Allow single-slash relative paths (e.g., "/backend"), but reject protocol-relative "//host".
-  if (/^\/(?!\/)/.test(value)) {
-    return true;
+  if (hasForbiddenPathChars(value)) {
+    return false;
+  }
+  if (value.startsWith("/")) {
+    return isValidRelativePath(value);
   }
   try {
     const parsed = new URL(value);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.search === "" &&
+      parsed.hash === ""
+    );
   } catch {
     return false;
   }
@@ -30,12 +60,15 @@ const AppConfigSchema = z.object({
     .string()
     .refine(
       isValidApiBaseUrl,
-      "API_BASE_URL must be an http(s) URL, a relative path starting with '/', or empty.",
+      "API_BASE_URL must be an http(s) URL without query/fragment, a safe relative path starting with '/', or empty.",
     )
     .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, ""))),
   apiPrefix: z
     .string()
-    .refine((value) => /^\/(?!\/)/.test(value), "API_PREFIX must start with a single '/'.")
+    .refine(
+      isValidRelativePath,
+      "API_PREFIX must be a safe relative path starting with '/' without query or fragment.",
+    )
     .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, ""))),
   requestIdHeader: z.string().min(1),
   logLevel: LogLevelSchema,

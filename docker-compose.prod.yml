@@ -8,14 +8,6 @@ services:
         required: true
       - path: .env.production.local
         required: false
-    environment:
-      - VITE_APP_NAME
-      - VITE_APP_VERSION
-      - VITE_ENVIRONMENT
-      - VITE_API_BASE_URL
-      - VITE_API_PREFIX
-      - VITE_REQUEST_ID_HEADER
-      - VITE_LOG_LEVEL
     ports:
       - "${BIND_HOST:-127.0.0.1}:${FRONTEND_PORT:-1115}:8080"
     healthcheck:
