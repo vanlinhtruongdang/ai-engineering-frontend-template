@@ -22,8 +22,10 @@ function normalizeRequestPath(path: string): string {
       throw new Error("API request path must not contain control characters.");
     }
   }
-  if (normalized.includes("\\") || normalized.startsWith("//")) {
-    throw new Error("API request path must be a safe single-slash relative path.");
+  if (normalized.includes("\\") || normalized.startsWith("//") || normalized.includes("#")) {
+    throw new Error(
+      "API request path must be a safe single-slash relative path without fragments.",
+    );
   }
   const parsed = new URL(normalized, FIXED_ORIGIN);
   if (parsed.origin !== FIXED_ORIGIN) {

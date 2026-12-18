@@ -87,7 +87,20 @@ describe("lib/api/client", () => {
     ).toBeUndefined();
   });
 
-  it("rejects backslash and protocol-relative request paths", async () => {
+  it("rejects backslash, protocol-relative, and fragment request paths while allowing query strings", async () => {
+    server.use(
+      http.get("http://localhost:1114/api/v1/items", ({ request }) => {
+        const url = new URL(request.url);
+        return HttpResponse.json({ page: url.searchParams.get("page") });
+      }),
+    );
+
+    const queried = await apiRequest({
+      path: "/api/v1/items?page=2",
+      schema: z.object({ page: z.string() }),
+    });
+    expect(queried).toEqual({ page: "2" });
+
     await expect(
       apiRequest({
         path: "/\\other.invalid/health",
@@ -101,6 +114,13 @@ describe("lib/api/client", () => {
         schema: z.object({ status: z.string() }),
       }),
     ).rejects.toThrow(/safe single-slash/);
+
+    await expect(
+      apiRequest({
+        path: "/api/v1/items#section",
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toThrow(/without fragments/);
   });
 
   it("throws ApiProblemError on RFC 9457 error responses", async () => {
