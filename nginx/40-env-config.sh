@@ -9,7 +9,14 @@ json_escape() {
 APP_NAME_VAL="${VITE_APP_NAME:-${APP_NAME:-Frontend Template}}"
 APP_VERSION_VAL="${VITE_APP_VERSION:-${APP_VERSION:-0.1.0}}"
 ENVIRONMENT_VAL="${VITE_ENVIRONMENT:-${ENVIRONMENT:-production}}"
-API_BASE_URL_VAL="${VITE_API_BASE_URL:-${API_BASE_URL:-http://localhost:1114}}"
+# Preserve explicit empty VITE_API_BASE_URL="" or API_BASE_URL="" for same-origin gateway deployments.
+if [ "${VITE_API_BASE_URL+x}" = "x" ]; then
+  API_BASE_URL_VAL="$VITE_API_BASE_URL"
+elif [ "${API_BASE_URL+x}" = "x" ]; then
+  API_BASE_URL_VAL="$API_BASE_URL"
+else
+  API_BASE_URL_VAL="http://localhost:1114"
+fi
 API_PREFIX_VAL="${VITE_API_PREFIX:-${API_PREFIX:-/api/v1}}"
 REQUEST_ID_HEADER_VAL="${VITE_REQUEST_ID_HEADER:-${REQUEST_ID_HEADER:-X-Request-ID}}"
 LOG_LEVEL_VAL="${VITE_LOG_LEVEL:-${LOG_LEVEL:-warn}}"

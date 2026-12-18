@@ -17,6 +17,7 @@ FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
 LABEL org.opencontainers.image.title="Frontend Template"
 
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=0755 nginx/40-env-config.sh /docker-entrypoint.d/40-env-config.sh
 COPY --from=builder /app/dist /usr/share/nginx/html

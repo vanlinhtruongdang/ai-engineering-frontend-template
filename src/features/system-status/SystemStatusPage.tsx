@@ -36,7 +36,8 @@ export function SystemStatusPage() {
 
   const isFetching = healthQuery.isFetching || infoQuery.isFetching;
   const activeError = infoQuery.error ?? healthQuery.error;
-  const isHealthy = healthQuery.data?.status === "ok" && infoQuery.data !== undefined;
+  const isHealthy =
+    healthQuery.isSuccess && infoQuery.isSuccess && healthQuery.data.status === "ok";
 
   const handleRefresh = (): void => {
     void healthQuery.refetch();
@@ -100,7 +101,9 @@ export function SystemStatusPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-lg border border-border bg-card p-5">
-          <h2 className="text-sm font-medium text-muted-foreground">Backend Liveness (/health)</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">
+            Backend Liveness ({config.apiPrefix}/health)
+          </h2>
           <div className="mt-3 flex items-center gap-2">
             {healthQuery.isPending ? (
               <span className="text-sm text-muted-foreground">Checking...</span>

@@ -3,7 +3,7 @@ name = "cz_conventional_commits"
 version = "0.1.0"
 version_files = [
   "package.json:version",
-  "src/core/config.ts:VITE_APP_VERSION",
+  "src/core/config.ts:DEFAULT_APP_VERSION",
   "nginx/40-env-config.sh:APP_VERSION",
   ".env.example:VITE_APP_VERSION",
   ".env.dev:VITE_APP_VERSION",

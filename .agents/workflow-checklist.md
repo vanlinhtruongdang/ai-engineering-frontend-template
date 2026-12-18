@@ -23,7 +23,7 @@ Use this sequence for implementation and final handoff. Subject-specific rules l
 ## Before finishing
 
 1. Review the working-tree diff and `git status --short`. Before relying on a subagent's claim, open its `path:line` or rerun its command. Check links, commands, examples, and claims in changed documentation against their sources.
-2. Run the smallest checks that cover the actual change. For Python changes, `scripts/verify.sh` is the default gate; use the lane-specific scripts when the feature requires more. Documentation-only edits need link/claim review and `git diff --check`; do not describe them as runtime-tested.
+2. Run the smallest checks that cover the actual change. For frontend code changes, `scripts/verify.sh` is the default gate; use the lane-specific scripts when the feature requires more. Documentation-only edits need link/claim review and `git diff --check`; do not describe them as runtime-tested.
 3. Record any relevant benchmark with its workload if performance was changed. Recheck public docs when API or settings contracts changed.
 4. Report the completed artifact or behavior, evidence, and material unverified boundary. Do not claim broader verification than was run. For specification-owned work, also list the requirement IDs implemented and deferred, and any gap between the specification and the code.
 5. If committing, stage only task files, inspect the staged diff, run `gitnexus detect_changes --repo frontend_template --scope staged`, then refresh the index after the commit.

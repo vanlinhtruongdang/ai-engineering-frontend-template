@@ -24,20 +24,20 @@ describe("core/errors", () => {
     expect(err.requestId).toBe("req-server-42");
   });
 
-  it("falls back to X-Request-ID header and generic detail on plain-text errors", async () => {
+  it("reads the configured request ID header on plain-text errors", async () => {
     const response = new Response("Internal Server Error", {
       status: 500,
       statusText: "Internal Server Error",
       headers: {
         "content-type": "text/plain",
-        "X-Request-ID": "req-header-500",
+        "X-Correlation-ID": "corr-header-500",
       },
     });
 
-    const err = await parseApiError(response, "req-client");
+    const err = await parseApiError(response, "req-client", "X-Correlation-ID");
     expect(err.status).toBe(500);
     expect(err.problem.title).toBe("Internal Server Error");
-    expect(err.requestId).toBe("req-header-500");
+    expect(err.requestId).toBe("corr-header-500");
   });
 
   it("handles malformed JSON payloads gracefully", async () => {

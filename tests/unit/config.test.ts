@@ -1,18 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { getConfig, loadConfig, resetConfigCache } from "@/core/config";
+import {
+  DEFAULT_APP_NAME,
+  DEFAULT_APP_VERSION,
+  getConfig,
+  loadConfig,
+  resetConfigCache,
+} from "@/core/config";
 
 describe("core/config", () => {
   it("loads defaults when runtime and env sources are empty", () => {
     const config = loadConfig({ runtime: {}, env: {} });
     expect(config).toEqual({
-      appName: "Frontend Template",
-      appVersion: "0.1.0",
+      appName: DEFAULT_APP_NAME,
+      appVersion: DEFAULT_APP_VERSION,
       environment: "development",
       apiBaseUrl: "http://localhost:1114",
       apiPrefix: "/api/v1",
       requestIdHeader: "X-Request-ID",
       logLevel: "info",
     });
+    expect(config.appVersion).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it("prefers runtime window config over build-time env values and strips trailing slashes", () => {
@@ -38,8 +45,24 @@ describe("core/config", () => {
     expect(config.logLevel).toBe("warn");
   });
 
-  it("rejects invalid API_BASE_URL and invalid ENVIRONMENT", () => {
+  it("preserves explicit empty API_BASE_URL and single-slash relative paths for same-origin gateways", () => {
+    const emptyRuntime = loadConfig({
+      runtime: { API_BASE_URL: "" },
+      env: { VITE_API_BASE_URL: "http://localhost:1114" },
+    });
+    expect(emptyRuntime.apiBaseUrl).toBe("");
+
+    const relativePath = loadConfig({
+      runtime: { API_BASE_URL: "/backend/" },
+      env: {},
+    });
+    expect(relativePath.apiBaseUrl).toBe("/backend");
+  });
+
+  it("rejects malformed URLs, protocol-relative URLs, and invalid ENVIRONMENT", () => {
     expect(() => loadConfig({ runtime: { API_BASE_URL: "ftp://bad" }, env: {} })).toThrow();
+    expect(() => loadConfig({ runtime: { API_BASE_URL: "https://?" }, env: {} })).toThrow();
+    expect(() => loadConfig({ runtime: { API_BASE_URL: "//api.example.org" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { ENVIRONMENT: "qa" }, env: {} })).toThrow();
   });
 

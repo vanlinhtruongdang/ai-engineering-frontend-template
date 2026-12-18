@@ -9,8 +9,9 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
 git clone --quiet "$ROOT_DIR" "$TEST_DIR/template"
+# Use a long valid project name (near the 50-char limit) to verify Biome line-length formatting holds.
 uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD \
-  --data project_name="Demo Portal" \
+  --data project_name="Enterprise AI Knowledge Operations Portal v2" \
   --data description='Answers "why" questions in the browser.' \
   --data github_owner=octocat \
   "$TEST_DIR/template" "$TEST_DIR/project"
@@ -31,7 +32,7 @@ if grep -rniE 'frontend.template|template-only|vanlinhtruongdang' . \
   exit 1
 fi
 
-[[ "$(head -n 3 README.md)" == $'# Demo Portal\n\nAnswers "why" questions in the browser.' ]]
+[[ "$(head -n 3 README.md)" == $'# Enterprise AI Knowledge Operations Portal v2\n\nAnswers "why" questions in the browser.' ]]
 [[ ! -s CHANGELOG.md ]]
 [[ ! -e copier.yml ]]
 
@@ -43,3 +44,5 @@ uvx pre-commit run --all-files
 scripts/verify.sh
 uvx --from commitizen cz bump --version-files-only --yes
 grep -q '^## v0.1.0 ' CHANGELOG.md
+# Re-verify after cz bump to guarantee version bumps never break tests or formatting.
+scripts/verify.sh

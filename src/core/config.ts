@@ -1,7 +1,26 @@
 import { z } from "zod";
 
+export const DEFAULT_APP_NAME = "Frontend Template";
+export const DEFAULT_APP_VERSION = "0.1.0";
+
 const EnvironmentSchema = z.enum(["development", "staging", "production"]);
 const LogLevelSchema = z.enum(["debug", "info", "warn", "error", "silent"]);
+
+function isValidApiBaseUrl(value: string): boolean {
+  if (value === "") {
+    return true;
+  }
+  // Allow single-slash relative paths (e.g., "/backend"), but reject protocol-relative "//host".
+  if (/^\/(?!\/)/.test(value)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 const AppConfigSchema = z.object({
   appName: z.string().min(1),
@@ -10,13 +29,13 @@ const AppConfigSchema = z.object({
   apiBaseUrl: z
     .string()
     .refine(
-      (value) => value === "" || value.startsWith("/") || /^https?:\/\/.+/.test(value),
+      isValidApiBaseUrl,
       "API_BASE_URL must be an http(s) URL, a relative path starting with '/', or empty.",
     )
-    .transform((value) => value.replace(/\/+$/, "")),
+    .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, ""))),
   apiPrefix: z
     .string()
-    .startsWith("/")
+    .refine((value) => /^\/(?!\/)/.test(value), "API_PREFIX must start with a single '/'.")
     .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, ""))),
   requestIdHeader: z.string().min(1),
   logLevel: LogLevelSchema,
@@ -47,6 +66,21 @@ function pickValue(
   return fallback;
 }
 
+function pickApiBaseUrl(
+  runtime: Record<string, string | undefined>,
+  env: Record<string, string | undefined>,
+  fallback: string,
+): string {
+  // Preserve an explicit empty string ("") for same-origin gateway deployments.
+  if (Object.hasOwn(runtime, "API_BASE_URL") && runtime.API_BASE_URL !== undefined) {
+    return runtime.API_BASE_URL.trim();
+  }
+  if (Object.hasOwn(env, "VITE_API_BASE_URL") && env.VITE_API_BASE_URL !== undefined) {
+    return env.VITE_API_BASE_URL.trim();
+  }
+  return fallback;
+}
+
 export function loadConfig(source?: RawConfigSource): AppConfig {
   const runtime =
     source?.runtime ??
@@ -56,16 +90,10 @@ export function loadConfig(source?: RawConfigSource): AppConfig {
   const env = source?.env ?? (import.meta.env as unknown as Record<string, string | undefined>);
 
   return AppConfigSchema.parse({
-    appName: pickValue(runtime, env, "APP_NAME", "VITE_APP_NAME", "Frontend Template"),
-    appVersion: pickValue(runtime, env, "APP_VERSION", "VITE_APP_VERSION", "0.1.0"),
+    appName: pickValue(runtime, env, "APP_NAME", "VITE_APP_NAME", DEFAULT_APP_NAME),
+    appVersion: pickValue(runtime, env, "APP_VERSION", "VITE_APP_VERSION", DEFAULT_APP_VERSION),
     environment: pickValue(runtime, env, "ENVIRONMENT", "VITE_ENVIRONMENT", "development"),
-    apiBaseUrl: pickValue(
-      runtime,
-      env,
-      "API_BASE_URL",
-      "VITE_API_BASE_URL",
-      "http://localhost:1114",
-    ),
+    apiBaseUrl: pickApiBaseUrl(runtime, env, "http://localhost:1114"),
     apiPrefix: pickValue(runtime, env, "API_PREFIX", "VITE_API_PREFIX", "/api/v1"),
     requestIdHeader: pickValue(
       runtime,
