@@ -128,7 +128,9 @@ describe("lib/api/client", () => {
         path: "/api/v1/health",
         schema: z.object({ status: z.string() }),
       }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy(
+      (error: unknown) => error instanceof z.ZodError && /API_BASE_URL must be/.test(error.message),
+    );
 
     await expect(
       apiRequest({
@@ -136,7 +138,9 @@ describe("lib/api/client", () => {
         path: "/api/v1/health",
         schema: z.object({ status: z.string() }),
       }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy(
+      (error: unknown) => error instanceof z.ZodError && /API_BASE_URL must be/.test(error.message),
+    );
   });
 
   it("throws ApiProblemError on RFC 9457 error responses", async () => {
