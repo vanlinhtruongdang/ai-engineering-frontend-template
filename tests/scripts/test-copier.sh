@@ -25,6 +25,13 @@ uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD --skip CHANGELO
   "$TEST_DIR/template" "$TEST_DIR/existing"
 [[ "$(< "$TEST_DIR/existing/CHANGELOG.md")" == "mine" ]]
 
+# A digit-leading project name must produce a valid default slug noninteractively.
+uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD \
+  --data project_name="3D Portal" \
+  --data github_owner=octocat \
+  "$TEST_DIR/template" "$TEST_DIR/digit-project"
+grep -q '"name": "app-3d-portal"' "$TEST_DIR/digit-project/package.json"
+
 cd "$TEST_DIR/project"
 if grep -rniE 'frontend.template|template-only|vanlinhtruongdang' . \
   --exclude=LICENSE --exclude=.copier-answers.yml --exclude=bun.lock; then

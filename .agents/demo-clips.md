@@ -61,30 +61,24 @@ request and press Play to verify that the video plays in the conversation.
 
 ## Skeleton
 
-`scripts/demo/out/ready-probe.mjs`:
+`scripts/demo/out/system-status.mjs`:
 
 ```js
 import { launch } from '../recorder.mjs';
 import { director } from '../demo-kit.mjs';
 
 const { browser, page } = await launch();
-await page.goto('http://localhost:1114/docs');
-await page.getByText('/health/ready').first().waitFor();
+await page.goto('http://localhost:5173/');
+await page.getByRole('heading', { name: 'System Status' }).waitFor();
 const d = director(page);
 await d.record();
-await d.title('Readiness probe', 'GET /api/v1/health/ready answers ok with no external dependency');
-const op = page.locator('.opblock').filter({ hasText: '/health/ready' }).first();
-const off = await d.box(op, 'Readiness');
-await d.say('The versioned readiness route, documented with its response schema.');
+await d.title('System Status', 'Baseline frontend connected to FastAPI /api/v1/health and /api/v1/');
+const card = page.locator('article').first();
+const off = await d.box(card, 'Backend liveness');
+await d.say('Liveness and metadata cards read from runtime config.');
 await off();
-await d.click(op.locator('.opblock-summary'));
-await d.click(page.getByRole('button', { name: 'Try it out' }));
-await d.click(page.getByRole('button', { name: 'Execute' }));
-const body = op.locator('.responses-wrapper .response .highlight-code').first();
-await d.wait(() => body.waitFor(), 'Waiting for the response');
-const off2 = await d.box(body, 'Response');
-await d.say('Status ok: the service is ready to take traffic.');
-await off2();
-console.log(await d.stop('scripts/demo/out/ready-probe.mp4'));
+await d.click(page.getByRole('button', { name: 'Refresh' }));
+await d.wait(() => page.getByText('ok').first().waitFor(), 'Waiting for refresh response');
+console.log(await d.stop('scripts/demo/out/system-status.mp4'));
 await browser.close();
 ```

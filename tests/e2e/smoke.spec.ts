@@ -29,9 +29,13 @@ test.describe("Frontend smoke", () => {
 
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "System Status" })).toBeVisible();
+    await expect(
+      page.getByText(/Baseline frontend-to-backend connection is healthy/),
+    ).toBeVisible();
+
     if (!useLiveStack) {
-      await expect(page.getByText("FastAPI Template")).toBeVisible();
-      await expect(page.getByText("0.2.0")).toBeVisible();
+      await expect(page.getByText("FastAPI Template", { exact: true })).toBeVisible();
+      await expect(page.getByText("0.2.0", { exact: true })).toBeVisible();
     }
   });
 

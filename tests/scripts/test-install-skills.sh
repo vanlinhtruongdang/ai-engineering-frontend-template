@@ -14,24 +14,24 @@ export INSTALL_TEST_ROOT="$TEST_DIR/project"
 cd "$TEST_DIR/caller"
 
 expected="$(jq 'length' "$ROOT_DIR/skills-catalog.json")"
-export INSTALL_TEST_FAIL_SKILL=fastapi-templates
+export INSTALL_TEST_FAIL_SKILL=docker-expert
 status=0
 bash "$TEST_DIR/project/scripts/install-skills.sh" > "$TEST_DIR/output" 2>&1 || status=$?
 [[ "$status" == 1 ]]
 [[ "$(wc -l < "$TEST_DIR/project/calls.tsv")" == "$expected" ]]
-rg -q 'Failed skill: fastapi-templates' "$TEST_DIR/output"
-rg -q $'fastapi-templates\twshobson/agents' "$TEST_DIR/project/calls.tsv"
+grep -q 'Failed skill: docker-expert' "$TEST_DIR/output"
+grep -q $'docker-expert\tsickn33/antigravity-awesome-skills' "$TEST_DIR/project/calls.tsv"
 cmp "$ROOT_DIR/skills-catalog.json" "$TEST_DIR/project/skills-catalog.json"
 
 unset INSTALL_TEST_FAIL_SKILL
 bash "$TEST_DIR/project/scripts/install-skills.sh" > "$TEST_DIR/output" 2>&1
 [[ "$(wc -l < "$TEST_DIR/project/calls.tsv")" == "$((expected * 2))" ]]
-rg -q "Installed: $expected; failed: 0" "$TEST_DIR/output"
+grep -q "Installed: $expected; failed: 0" "$TEST_DIR/output"
 cmp "$ROOT_DIR/skills-catalog.json" "$TEST_DIR/project/skills-catalog.json"
 
 status=0
 bash "$TEST_DIR/project/scripts/install-skills.sh" "$TEST_DIR/project/skills-lock.json" > "$TEST_DIR/output" 2>&1 || status=$?
 [[ "$status" == 1 ]]
-rg -q 'reserved for CLI output' "$TEST_DIR/output"
+grep -q 'reserved for CLI output' "$TEST_DIR/output"
 [[ "$(wc -l < "$TEST_DIR/project/calls.tsv")" == "$((expected * 2))" ]]
 printf 'Installer regression checks passed (%s skills per run).\n' "$expected"

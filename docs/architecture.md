@@ -38,6 +38,7 @@ src/
   styles/
     index.css                 Tailwind CSS v4 and shadcn/ui CSS tokens
 nginx/
+  security-headers.conf       Shared security headers included in every location
   default.conf.template       Unprivileged Nginx SPA server, security headers, /health
   40-env-config.sh            Startup entrypoint script generating /tmp/env-config.js
 tests/

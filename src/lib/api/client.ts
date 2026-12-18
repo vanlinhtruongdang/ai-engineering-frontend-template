@@ -12,6 +12,26 @@ export interface ApiRequestOptions<T> {
   baseUrl?: string;
 }
 
+const FIXED_ORIGIN = "https://origin.invalid";
+
+function normalizeRequestPath(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  for (let i = 0; i < normalized.length; i += 1) {
+    const code = normalized.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      throw new Error("API request path must not contain control characters.");
+    }
+  }
+  if (normalized.includes("\\") || normalized.startsWith("//")) {
+    throw new Error("API request path must be a safe single-slash relative path.");
+  }
+  const parsed = new URL(normalized, FIXED_ORIGIN);
+  if (parsed.origin !== FIXED_ORIGIN) {
+    throw new Error("API request path must not change request origin.");
+  }
+  return normalized;
+}
+
 function generateRequestId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -22,7 +42,7 @@ function generateRequestId(): string {
 export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<T> {
   const config = getConfig();
   const baseUrl = (options.baseUrl ?? config.apiBaseUrl).replace(/\/+$/, "");
-  const normalizedPath = options.path.startsWith("/") ? options.path : `/${options.path}`;
+  const normalizedPath = normalizeRequestPath(options.path);
   const url = `${baseUrl}${normalizedPath}`;
 
   const headers = new Headers(options.headers);
@@ -64,10 +84,11 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<T> {
     throw await parseApiError(response, effectiveRequestId, config.requestIdHeader);
   }
 
-  if (response.status === 204 || response.headers.get("content-length") === "0") {
+  const bodyText = await response.text();
+  if (bodyText.trim() === "") {
     return options.schema.parse(undefined);
   }
 
-  const data: unknown = await response.json();
+  const data: unknown = JSON.parse(bodyText);
   return options.schema.parse(data);
 }
