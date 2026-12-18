@@ -1,0 +1,15 @@
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+version_files = [
+  "package.json:version",
+  "src/core/config.ts:VITE_APP_VERSION",
+  "nginx/40-env-config.sh:APP_VERSION",
+  ".env.example:VITE_APP_VERSION",
+  ".env.dev:VITE_APP_VERSION",
+  ".env.staging:VITE_APP_VERSION",
+  ".env.production:VITE_APP_VERSION",
+]
+tag_format = "v$version"
+update_changelog_on_bump = true
+major_version_zero = true
