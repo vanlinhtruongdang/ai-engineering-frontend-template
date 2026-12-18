@@ -121,6 +121,22 @@ describe("lib/api/client", () => {
         schema: z.object({ status: z.string() }),
       }),
     ).rejects.toThrow(/without fragments/);
+
+    await expect(
+      apiRequest({
+        baseUrl: "https://api.example.com/root#",
+        path: "/api/v1/health",
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      apiRequest({
+        baseUrl: "https://u:p@api.example.com",
+        path: "/api/v1/health",
+        schema: z.object({ status: z.string() }),
+      }),
+    ).rejects.toThrow();
   });
 
   it("throws ApiProblemError on RFC 9457 error responses", async () => {
