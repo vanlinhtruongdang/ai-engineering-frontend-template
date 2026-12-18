@@ -15,7 +15,7 @@ function hasForbiddenPathChars(value: string): boolean {
       return true;
     }
   }
-  return value.includes("\\");
+  return /[\\?#]/.test(value);
 }
 
 function isValidRelativePath(value: string): boolean {
@@ -39,6 +39,9 @@ function isValidApiBaseUrl(value: string): boolean {
   }
   if (value.startsWith("/")) {
     return isValidRelativePath(value);
+  }
+  if (!/^https?:\/\//i.test(value)) {
+    return false;
   }
   try {
     const parsed = new URL(value);

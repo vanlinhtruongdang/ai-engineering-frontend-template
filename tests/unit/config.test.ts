@@ -62,16 +62,28 @@ describe("core/config", () => {
   it("rejects malformed URLs, protocol-relative/backslash paths, query/fragment, and invalid ENVIRONMENT", () => {
     expect(() => loadConfig({ runtime: { API_BASE_URL: "ftp://bad" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { API_BASE_URL: "https://?" }, env: {} })).toThrow();
+    expect(() =>
+      loadConfig({ runtime: { API_BASE_URL: "https:api.example.com" }, env: {} }),
+    ).toThrow();
+    expect(() =>
+      loadConfig({ runtime: { API_BASE_URL: "https:/api.example.com" }, env: {} }),
+    ).toThrow();
     expect(() => loadConfig({ runtime: { API_BASE_URL: "//api.example.org" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { API_BASE_URL: "/\\other.invalid" }, env: {} })).toThrow();
     expect(() =>
       loadConfig({ runtime: { API_BASE_URL: "https://api.example.com/path?tenant=x" }, env: {} }),
     ).toThrow();
     expect(() =>
+      loadConfig({ runtime: { API_BASE_URL: "https://api.example.com/path?" }, env: {} }),
+    ).toThrow();
+    expect(() =>
       loadConfig({ runtime: { API_BASE_URL: "https://api.example.com/path#frag" }, env: {} }),
     ).toThrow();
+    expect(() => loadConfig({ runtime: { API_BASE_URL: "/backend#" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { API_PREFIX: "/\\evil.invalid" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { API_PREFIX: "/api?v=1" }, env: {} })).toThrow();
+    expect(() => loadConfig({ runtime: { API_PREFIX: "/api?" }, env: {} })).toThrow();
+    expect(() => loadConfig({ runtime: { API_PREFIX: "/api#" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { ENVIRONMENT: "qa" }, env: {} })).toThrow();
   });
 
