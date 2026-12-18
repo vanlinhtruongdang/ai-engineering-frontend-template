@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { getConfig } from "@/core/config";
+import { ApiBaseUrlSchema, getConfig } from "@/core/config";
 import { ApiProblemError, parseApiError } from "@/core/errors";
 
 export interface ApiRequestOptions<T> {
@@ -43,7 +43,8 @@ function generateRequestId(): string {
 
 export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<T> {
   const config = getConfig();
-  const baseUrl = (options.baseUrl ?? config.apiBaseUrl).replace(/\/+$/, "");
+  const baseUrl =
+    options.baseUrl !== undefined ? ApiBaseUrlSchema.parse(options.baseUrl) : config.apiBaseUrl;
   const normalizedPath = normalizeRequestPath(options.path);
   const url = `${baseUrl}${normalizedPath}`;
 

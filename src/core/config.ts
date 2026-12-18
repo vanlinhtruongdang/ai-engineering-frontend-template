@@ -47,6 +47,8 @@ function isValidApiBaseUrl(value: string): boolean {
     const parsed = new URL(value);
     return (
       (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.username === "" &&
+      parsed.password === "" &&
       parsed.search === "" &&
       parsed.hash === ""
     );
@@ -55,17 +57,20 @@ function isValidApiBaseUrl(value: string): boolean {
   }
 }
 
+export const ApiBaseUrlSchema = z
+  .string()
+  .transform((value) => value.trim())
+  .refine(
+    isValidApiBaseUrl,
+    "API_BASE_URL must be an http(s) URL without credentials/query/fragment, a safe relative path starting with '/', or empty.",
+  )
+  .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, "")));
+
 const AppConfigSchema = z.object({
   appName: z.string().min(1),
   appVersion: z.string().min(1),
   environment: EnvironmentSchema,
-  apiBaseUrl: z
-    .string()
-    .refine(
-      isValidApiBaseUrl,
-      "API_BASE_URL must be an http(s) URL without query/fragment, a safe relative path starting with '/', or empty.",
-    )
-    .transform((value) => (value === "/" ? "" : value.replace(/\/+$/, ""))),
+  apiBaseUrl: ApiBaseUrlSchema,
   apiPrefix: z
     .string()
     .refine(

@@ -68,6 +68,12 @@ describe("core/config", () => {
     expect(() =>
       loadConfig({ runtime: { API_BASE_URL: "https:/api.example.com" }, env: {} }),
     ).toThrow();
+    expect(() =>
+      loadConfig({ runtime: { API_BASE_URL: "https://user@api.example.com" }, env: {} }),
+    ).toThrow();
+    expect(() =>
+      loadConfig({ runtime: { API_BASE_URL: "https://u:p@api.example.com" }, env: {} }),
+    ).toThrow();
     expect(() => loadConfig({ runtime: { API_BASE_URL: "//api.example.org" }, env: {} })).toThrow();
     expect(() => loadConfig({ runtime: { API_BASE_URL: "/\\other.invalid" }, env: {} })).toThrow();
     expect(() =>
