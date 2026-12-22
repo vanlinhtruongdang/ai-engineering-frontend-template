@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const DEFAULT_APP_NAME = "Frontend Template";
-export const DEFAULT_APP_VERSION = "0.1.0";
+export const DEFAULT_APP_VERSION = "0.2.0";
 
 const EnvironmentSchema = z.enum(["development", "staging", "production"]);
 const LogLevelSchema = z.enum(["debug", "info", "warn", "error", "silent"]);
