@@ -51,4 +51,27 @@ describe("core/errors", () => {
     expect(err.status).toBe(502);
     expect(err.requestId).toBe("req-client-502");
   });
+
+  it("builds a generic problem from JSON that is not ProblemDetails", async () => {
+    const response = new Response(JSON.stringify({ message: "nope" }), {
+      status: 400,
+      headers: { "content-type": "application/json" },
+    });
+
+    const err = await parseApiError(response);
+    expect(err.problem.title).toBe("Request Failed");
+    expect(err.message).toBe("HTTP 400 while requesting API.");
+    expect(err.requestId).toBeUndefined();
+  });
+
+  it("uses the title and the fallback request ID when the problem has neither", async () => {
+    const response = new Response(JSON.stringify({ title: "Conflict", status: 409 }), {
+      status: 409,
+      headers: { "content-type": "application/problem+json" },
+    });
+
+    const err = await parseApiError(response, "req-client-409");
+    expect(err.message).toBe("Conflict");
+    expect(err.requestId).toBe("req-client-409");
+  });
 });
