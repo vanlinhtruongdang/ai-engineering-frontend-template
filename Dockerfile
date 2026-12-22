@@ -13,9 +13,14 @@ COPY src ./src
 
 RUN bun run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 
 LABEL org.opencontainers.image.title="Frontend Template"
+
+# Alpine publishes security fixes before the base image is rebuilt with them.
+USER root
+RUN apk upgrade --no-cache
+USER nginx
 
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
