@@ -16,7 +16,7 @@ The rest of this page describes the repository and stays in the generated projec
 
 ## Start locally
 
-Use Bun 1.3+ and Node.js (`^22.18.0 || >=24.11.0`). Review [`.env.dev`](.env.dev) before starting; never place backend secrets or private keys in frontend env files.
+Use Bun 1.3+ and Node.js (`^24.11.0 || >=26.0.0`). Review [`.env.dev`](.env.dev) before starting; never place backend secrets or private keys in frontend env files.
 
 ```bash
 bun install --frozen-lockfile
@@ -64,7 +64,7 @@ See [docs/architecture.md](docs/architecture.md) for layering, error handling, r
 | Tool | Role in this repository | Required for |
 | --- | --- | --- |
 | Bun (`1.3.14`) | Package manager, `bun.lock`, task runner, audit, Docker builder | Local dev, builds, and CI |
-| Node.js (`^22.18.0 \|\| >=24.11.0`) | Runs Vitest, Playwright, and GitNexus CLI | Tests, E2E, and GitNexus |
+| Node.js (`^24.11.0 \|\| >=26.0.0`) | Runs Vitest, Playwright, and GitNexus CLI | Tests, E2E, and GitNexus |
 | Biome | Formatter and linter | Frontend changes and CI |
 | TypeScript (`tsc`) | Static type checker | Frontend changes and CI |
 | Vitest, Testing Library, MSW | Unit/component tests and V8 coverage | Default test lane and CI |

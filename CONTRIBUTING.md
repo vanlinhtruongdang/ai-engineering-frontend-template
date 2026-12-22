@@ -2,7 +2,7 @@
 
 ## Set up
 
-Install [Bun](https://bun.sh/), [Node.js](https://nodejs.org/) (`^22.18.0 || >=24.11.0`), and [uv](https://docs.astral.sh/uv/), then install dependencies and Git hooks:
+Install [Bun](https://bun.sh/), [Node.js](https://nodejs.org/) (`^24.11.0 || >=26.0.0`), and [uv](https://docs.astral.sh/uv/), then install dependencies and Git hooks:
 
 ```bash
 bun install --frozen-lockfile
