@@ -7,7 +7,7 @@ json_escape() {
 }
 
 APP_NAME_VAL="${VITE_APP_NAME:-${APP_NAME:-Frontend Template}}"
-APP_VERSION_VAL="${VITE_APP_VERSION:-${APP_VERSION:-0.1.0}}"
+APP_VERSION_VAL="${VITE_APP_VERSION:-${APP_VERSION:-0.2.0}}"
 ENVIRONMENT_VAL="${VITE_ENVIRONMENT:-${ENVIRONMENT:-production}}"
 # Preserve explicit empty VITE_API_BASE_URL="" or API_BASE_URL="" for same-origin gateway deployments.
 if [ "${VITE_API_BASE_URL+x}" = "x" ]; then
