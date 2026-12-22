@@ -1,3 +1,9 @@
+## Unreleased
+
+### Breaking Changes
+
+- Drop support for Node.js 22; require Node.js `^24.11.0 || >=26.0.0` (`.node-version` updated to `26.15.1`, `@types/node` upgraded to `^26.0.0`).
+
 ## v0.1.0 (2026-12-18)
 
 ### Feat
